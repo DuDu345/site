@@ -1,0 +1,1674 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Mercado - Controle por Scanner</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --success: #2ecc71;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --light: #ecf0f1;
+            --dark: #34495e;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo i {
+            margin-right: 10px;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+        
+        nav li {
+            margin-left: 20px;
+        }
+        
+        nav a {
+            color: white;
+            text-decoration: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+            display: flex;
+            align-items: center;
+        }
+        
+        nav a i {
+            margin-right: 5px;
+        }
+        
+        nav a:hover, nav a.active {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .section {
+            display: none;
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .section.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+        }
+        
+        h2 i {
+            margin-right: 10px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        button {
+            background-color: var(--secondary);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+            display: inline-flex;
+            align-items: center;
+        }
+        
+        button i {
+            margin-right: 5px;
+        }
+        
+        button:hover {
+            background-color: #2980b9;
+        }
+        
+        .btn-danger {
+            background-color: var(--danger);
+        }
+        
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        
+        .btn-success {
+            background-color: var(--success);
+        }
+        
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+        
+        .btn-warning {
+            background-color: var(--warning);
+        }
+        
+        .btn-warning:hover {
+            background-color: #e67e22;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+        
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .actions button {
+            padding: 5px 10px;
+            font-size: 14px;
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .alert i {
+            margin-right: 10px;
+            font-size: 20px;
+        }
+        
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .dashboard-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+        }
+        
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .dashboard-card h3 {
+            font-size: 16px;
+            margin-bottom: 10px;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .dashboard-card h3 i {
+            margin-right: 8px;
+        }
+        
+        .dashboard-card .value {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            width: 400px;
+            max-width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .close {
+            font-size: 24px;
+            cursor: pointer;
+        }
+        
+        .search-bar {
+            display: flex;
+            margin-bottom: 20px;
+        }
+        
+        .search-bar input {
+            flex: 1;
+            margin-right: 10px;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .badge-success {
+            background-color: var(--success);
+            color: white;
+        }
+        
+        .badge-warning {
+            background-color: var(--warning);
+            color: white;
+        }
+        
+        .badge-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+        
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .cart-item:last-child {
+            border-bottom: none;
+        }
+        
+        .scanner-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .scanner-input {
+            display: flex;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+        
+        .scanner-input input {
+            margin-right: 10px;
+        }
+        
+        .scanner-simulator {
+            width: 100%;
+            height: 150px;
+            background: #2c3e50;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            margin-bottom: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .scanner-laser {
+            position: absolute;
+            height: 2px;
+            width: 100%;
+            background: red;
+            top: 50%;
+            animation: scan 2s infinite linear;
+        }
+        
+        @keyframes scan {
+            0% { top: 10%; }
+            50% { top: 90%; }
+            100% { top: 10%; }
+        }
+        
+        .scanner-button {
+            margin-top: 10px;
+        }
+        
+        @media (max-width: 768px) {
+            .dashboard-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            nav ul {
+                flex-direction: column;
+            }
+            
+            nav li {
+                margin: 5px 0;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .logo {
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <i class="fas fa-store"></i>
+                Sistema Mercado
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#" class="nav-link active" data-section="dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                    <li><a href="#" class="nav-link" data-section="products"><i class="fas fa-box"></i> Produtos</a></li>
+                    <li><a href="#" class="nav-link" data-section="stock"><i class="fas fa-warehouse"></i> Estoque</a></li>
+                    <li><a href="#" class="nav-link" data-section="sales"><i class="fas fa-cash-register"></i> Vendas</a></li>
+                    <li><a href="#" class="nav-link" data-section="reports"><i class="fas fa-chart-bar"></i> Relatórios</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="section active">
+            <h2><i class="fas fa-tachometer-alt"></i> Dashboard</h2>
+            <div class="dashboard-cards">
+                <div class="dashboard-card">
+                    <h3><i class="fas fa-boxes"></i> Total de Produtos</h3>
+                    <div class="value" id="total-products">0</div>
+                </div>
+                <div class="dashboard-card">
+                    <h3><i class="fas fa-dollar-sign"></i> Valor em Estoque</h3>
+                    <div class="value" id="total-stock-value">R$ 0,00</div>
+                </div>
+                <div class="dashboard-card">
+                    <h3><i class="fas fa-shopping-cart"></i> Vendas do Mês</h3>
+                    <div class="value" id="month-sales">0</div>
+                </div>
+                <div class="dashboard-card">
+                    <h3><i class="fas fa-chart-line"></i> Faturamento</h3>
+                    <div class="value" id="total-revenue">R$ 0,00</div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3><i class="fas fa-exclamation-triangle"></i> Produtos com Baixo Estoque</h3>
+                <table id="low-stock-table">
+                    <thead>
+                        <tr>
+                            <th>Produto</th>
+                            <th>Estoque Atual</th>
+                            <th>Estoque Mínimo</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Conteúdo dinâmico -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Products Section -->
+        <section id="products" class="section">
+            <h2><i class="fas fa-box"></i> Gerenciamento de Produtos</h2>
+            <div id="product-alert"></div>
+            
+            <div class="card">
+                <h3><i class="fas fa-plus-circle"></i> Adicionar Novo Produto</h3>
+                <form id="product-form">
+                    <div class="form-group">
+                        <label for="product-name">Nome do Produto</label>
+                        <input type="text" id="product-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="product-category">Categoria</label>
+                        <input type="text" id="product-category" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="product-code">Código de Barras</label>
+                        <input type="text" id="product-code" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="product-price">Preço (R$)</label>
+                        <input type="number" id="product-price" step="0.01" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="product-cost">Custo (R$)</label>
+                        <input type="number" id="product-cost" step="0.01" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="product-initial-stock">Estoque Inicial</label>
+                        <input type="number" id="product-initial-stock" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="product-min-stock">Estoque Mínimo</label>
+                        <input type="number" id="product-min-stock" min="0" required>
+                    </div>
+                    <button type="submit" class="btn-success"><i class="fas fa-save"></i> Salvar Produto</button>
+                </form>
+            </div>
+            
+            <div class="card">
+                <div class="search-bar">
+                    <input type="text" id="product-search" placeholder="Buscar produto...">
+                    <button onclick="searchProducts()"><i class="fas fa-search"></i> Buscar</button>
+                </div>
+                
+                <h3><i class="fas fa-list"></i> Lista de Produtos</h3>
+                <table id="products-table">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Nome</th>
+                            <th>Categoria</th>
+                            <th>Preço</th>
+                            <th>Estoque</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Conteúdo dinâmico -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Stock Section -->
+        <section id="stock" class="section">
+            <h2><i class="fas fa-warehouse"></i> Controle de Estoque</h2>
+            <div id="stock-alert"></div>
+            
+            <div class="card">
+                <h3><i class="fas fa-sliders-h"></i> Ajuste de Estoque</h3>
+                <form id="stock-form">
+                    <div class="form-group">
+                        <label for="stock-product">Selecionar Produto</label>
+                        <select id="stock-product" required>
+                            <option value="">Selecione um produto</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="stock-operation">Operação</label>
+                        <select id="stock-operation" required>
+                            <option value="add">Adicionar Estoque</option>
+                            <option value="remove">Remover Estoque</option>
+                            <option value="set">Definir Estoque</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="stock-quantity">Quantidade</label>
+                        <input type="number" id="stock-quantity" min="1" required>
+                    </div>
+                    <button type="submit" class="btn-success"><i class="fas fa-check"></i> Executar Ajuste</button>
+                </form>
+            </div>
+            
+            <div class="card">
+                <h3><i class="fas fa-history"></i> Histórico de Movimentações</h3>
+                <table id="stock-history-table">
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Produto</th>
+                            <th>Tipo</th>
+                            <th>Quantidade</th>
+                            <th>Estoque Final</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Conteúdo dinâmico -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Sales Section -->
+        <section id="sales" class="section">
+            <h2><i class="fas fa-cash-register"></i> Sistema de Vendas</h2>
+            <div id="sale-alert"></div>
+            
+            <div class="card">
+                <h3><i class="fas fa-cart-plus"></i> Nova Venda</h3>
+                
+                <div class="scanner-container">
+                    <h4><i class="fas fa-barcode"></i> Scanner de Código de Barras</h4>
+                    <div class="scanner-simulator">
+                        <div class="scanner-laser"></div>
+                        <p>Posicione o código de barras aqui</p>
+                    </div>
+                    <div class="scanner-input">
+                        <input type="text" id="scanner-input" placeholder="Digite o código ou use o scanner" onkeypress="handleScannerInput(event)">
+                        <button onclick="addProductByCode()"><i class="fas fa-search"></i> Buscar</button>
+                    </div>
+                    <button class="scanner-button" onclick="simulateScanner()"><i class="fas fa-barcode"></i> Simular Scanner</button>
+                </div>
+                
+                <div class="form-group">
+                    <label for="sale-product">Ou selecione manualmente:</label>
+                    <select id="sale-product">
+                        <option value="">Selecione um produto</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="sale-quantity">Quantidade</label>
+                    <input type="number" id="sale-quantity" min="1" value="1">
+                </div>
+                <button onclick="addToCart()" class="btn-success"><i class="fas fa-plus"></i> Adicionar ao Carrinho</button>
+                
+                <h3 style="margin-top: 20px;"><i class="fas fa-shopping-cart"></i> Carrinho de Compras</h3>
+                <div id="cart-items">
+                    <!-- Conteúdo dinâmico -->
+                </div>
+                
+                <div style="margin-top: 20px; text-align: right;">
+                    <h3>Total: R$ <span id="cart-total">0,00</span></h3>
+                    <button onclick="finishSale()" class="btn-success" style="margin-top: 10px;"><i class="fas fa-check"></i> Finalizar Venda</button>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3><i class="fas fa-history"></i> Histórico de Vendas</h3>
+                <table id="sales-history-table">
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Nº Venda</th>
+                            <th>Quant. Itens</th>
+                            <th>Valor Total</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Conteúdo dinâmico -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Reports Section -->
+        <section id="reports" class="section">
+            <h2><i class="fas fa-chart-bar"></i> Relatórios Financeiros</h2>
+            
+            <div class="card">
+                <h3><i class="fas fa-filter"></i> Filtros do Relatório</h3>
+                <form id="report-form">
+                    <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                        <div class="form-group" style="flex: 1;">
+                            <label for="report-start-date">Data Inicial</label>
+                            <input type="date" id="report-start-date">
+                        </div>
+                        <div class="form-group" style="flex: 1;">
+                            <label for="report-end-date">Data Final</label>
+                            <input type="date" id="report-end-date">
+                        </div>
+                        <div class="form-group" style="flex: 1;">
+                            <label for="report-type">Tipo de Relatório</label>
+                            <select id="report-type">
+                                <option value="sales">Vendas</option>
+                                <option value="products">Produtos Mais Vendidos</option>
+                                <option value="financial">Financeiro</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-success"><i class="fas fa-chart-bar"></i> Gerar Relatório</button>
+                </form>
+            </div>
+            
+            <div class="card">
+                <h3><i class="fas fa-file-alt"></i> Resultado do Relatório</h3>
+                <div id="report-result">
+                    <p>Selecione os filtros e clique em "Gerar Relatório"</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Modal para visualizar detalhes da venda -->
+    <div id="sale-detail-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Detalhes da Venda</h3>
+                <span class="close" onclick="closeModal('sale-detail-modal')">&times;</span>
+            </div>
+            <div id="sale-detail-content">
+                <!-- Conteúdo dinâmico -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Estruturas de dados
+        let products = JSON.parse(localStorage.getItem('market_products')) || [];
+        let stockHistory = JSON.parse(localStorage.getItem('market_stock_history')) || [];
+        let sales = JSON.parse(localStorage.getItem('market_sales')) || [];
+        let cart = [];
+
+        // IDs únicos
+        let productIdCounter = parseInt(localStorage.getItem('market_product_id_counter')) || 1;
+        let saleIdCounter = parseInt(localStorage.getItem('market_sale_id_counter')) || 1;
+
+        // Inicialização do sistema
+        document.addEventListener('DOMContentLoaded', function() {
+            // Navegação entre seções
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const sectionId = this.getAttribute('data-section');
+                    
+                    // Atualizar navegação
+                    document.querySelectorAll('.nav-link').forEach(nav => nav.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Mostrar seção correspondente
+                    document.querySelectorAll('.section').forEach(section => section.classList.remove('active'));
+                    document.getElementById(sectionId).classList.add('active');
+                });
+            });
+
+            // Carregar dados iniciais
+            loadProductsTable();
+            loadStockProductDropdown();
+            loadSaleProductDropdown();
+            loadStockHistoryTable();
+            loadSalesHistoryTable();
+            updateDashboard();
+            
+            // Configurar formulários
+            document.getElementById('product-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                addProduct();
+            });
+            
+            document.getElementById('stock-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                adjustStock();
+            });
+            
+            document.getElementById('report-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                generateReport();
+            });
+            
+            // Inicializar data para relatórios
+            const today = new Date();
+            const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+            
+            document.getElementById('report-start-date').valueAsDate = firstDayOfMonth;
+            document.getElementById('report-end-date').valueAsDate = today;
+        });
+
+        // Funções para produtos
+        function addProduct() {
+            const name = document.getElementById('product-name').value;
+            const category = document.getElementById('product-category').value;
+            const code = document.getElementById('product-code').value;
+            const price = parseFloat(document.getElementById('product-price').value);
+            const cost = parseFloat(document.getElementById('product-cost').value);
+            const stock = parseInt(document.getElementById('product-initial-stock').value);
+            const minStock = parseInt(document.getElementById('product-min-stock').value);
+            
+            // Verificar se código já existe
+            if (products.some(p => p.code === code)) {
+                showAlert('product-alert', `Já existe um produto com o código ${code}!`, 'danger');
+                return;
+            }
+            
+            const newProduct = {
+                id: productIdCounter++,
+                code,
+                name,
+                category,
+                price,
+                cost,
+                stock,
+                minStock,
+                createdAt: new Date().toISOString()
+            };
+            
+            products.push(newProduct);
+            saveData();
+            
+            // Adicionar ao histórico de estoque
+            addStockHistory(newProduct.id, 'Entrada Inicial', stock, stock);
+            
+            showAlert('product-alert', `Produto "${name}" adicionado com sucesso!`, 'success');
+            document.getElementById('product-form').reset();
+            
+            loadProductsTable();
+            loadStockProductDropdown();
+            loadSaleProductDropdown();
+            updateDashboard();
+        }
+
+        function loadProductsTable() {
+            const tableBody = document.getElementById('products-table').querySelector('tbody');
+            tableBody.innerHTML = '';
+            
+            products.forEach(product => {
+                const row = document.createElement('tr');
+                
+                // Determinar classe de estoque
+                let stockClass = '';
+                if (product.stock === 0) {
+                    stockClass = 'badge-danger';
+                } else if (product.stock <= product.minStock) {
+                    stockClass = 'badge-warning';
+                } else {
+                    stockClass = 'badge-success';
+                }
+                
+                row.innerHTML = `
+                    <td>${product.code}</td>
+                    <td>${product.name}</td>
+                    <td>${product.category}</td>
+                    <td>R$ ${product.price.toFixed(2)}</td>
+                    <td><span class="badge ${stockClass}">${product.stock} unidades</span></td>
+                    <td class="actions">
+                        <button class="btn-warning" onclick="editProduct(${product.id})"><i class="fas fa-edit"></i> Editar</button>
+                        <button class="btn-danger" onclick="deleteProduct(${product.id})"><i class="fas fa-trash"></i> Excluir</button>
+                    </td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+        }
+
+        function editProduct(id) {
+            const product = products.find(p => p.id === id);
+            if (!product) return;
+            
+            document.getElementById('product-name').value = product.name;
+            document.getElementById('product-category').value = product.category;
+            document.getElementById('product-code').value = product.code;
+            document.getElementById('product-price').value = product.price;
+            document.getElementById('product-cost').value = product.cost;
+            document.getElementById('product-initial-stock').value = product.stock;
+            document.getElementById('product-min-stock').value = product.minStock;
+            
+            // Remover o produto para recriá-lo
+            deleteProduct(id, false);
+            
+            showAlert('product-alert', `Editando produto "${product.name}". Preencha os novos dados e clique em Salvar.`, 'success');
+        }
+
+        function deleteProduct(id, showNotification = true) {
+            const productIndex = products.findIndex(p => p.id === id);
+            if (productIndex === -1) return;
+            
+            const productName = products[productIndex].name;
+            products.splice(productIndex, 1);
+            saveData();
+            
+            if (showNotification) {
+                showAlert('product-alert', `Produto "${productName}" excluído com sucesso!`, 'success');
+            }
+            
+            loadProductsTable();
+            loadStockProductDropdown();
+            loadSaleProductDropdown();
+            updateDashboard();
+        }
+
+        function searchProducts() {
+            const searchTerm = document.getElementById('product-search').value.toLowerCase();
+            const tableBody = document.getElementById('products-table').querySelector('tbody');
+            tableBody.innerHTML = '';
+            
+            const filteredProducts = products.filter(product => 
+                product.name.toLowerCase().includes(searchTerm) || 
+                product.category.toLowerCase().includes(searchTerm) ||
+                product.code.toLowerCase().includes(searchTerm)
+            );
+            
+            filteredProducts.forEach(product => {
+                const row = document.createElement('tr');
+                
+                // Determinar classe de estoque
+                let stockClass = '';
+                if (product.stock === 0) {
+                    stockClass = 'badge-danger';
+                } else if (product.stock <= product.minStock) {
+                    stockClass = 'badge-warning';
+                } else {
+                    stockClass = 'badge-success';
+                }
+                
+                row.innerHTML = `
+                    <td>${product.code}</td>
+                    <td>${product.name}</td>
+                    <td>${product.category}</td>
+                    <td>R$ ${product.price.toFixed(2)}</td>
+                    <td><span class="badge ${stockClass}">${product.stock} unidades</span></td>
+                    <td class="actions">
+                        <button class="btn-warning" onclick="editProduct(${product.id})"><i class="fas fa-edit"></i> Editar</button>
+                        <button class="btn-danger" onclick="deleteProduct(${product.id})"><i class="fas fa-trash"></i> Excluir</button>
+                    </td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+        }
+
+        // Funções para estoque
+        function loadStockProductDropdown() {
+            const dropdown = document.getElementById('stock-product');
+            dropdown.innerHTML = '<option value="">Selecione um produto</option>';
+            
+            products.forEach(product => {
+                const option = document.createElement('option');
+                option.value = product.id;
+                option.textContent = `${product.name} (Estoque: ${product.stock})`;
+                dropdown.appendChild(option);
+            });
+        }
+
+        function adjustStock() {
+            const productId = parseInt(document.getElementById('stock-product').value);
+            const operation = document.getElementById('stock-operation').value;
+            const quantity = parseInt(document.getElementById('stock-quantity').value);
+            
+            if (!productId || !quantity || quantity <= 0) {
+                showAlert('stock-alert', 'Selecione um produto e informe uma quantidade válida!', 'danger');
+                return;
+            }
+            
+            const productIndex = products.findIndex(p => p.id === productId);
+            if (productIndex === -1) {
+                showAlert('stock-alert', 'Produto não encontrado!', 'danger');
+                return;
+            }
+            
+            const product = products[productIndex];
+            let newStock = product.stock;
+            let operationType = '';
+            
+            switch(operation) {
+                case 'add':
+                    newStock += quantity;
+                    operationType = 'Entrada';
+                    break;
+                case 'remove':
+                    if (quantity > product.stock) {
+                        showAlert('stock-alert', 'Quantidade a remover maior que o estoque disponível!', 'danger');
+                        return;
+                    }
+                    newStock -= quantity;
+                    operationType = 'Saída';
+                    break;
+                case 'set':
+                    newStock = quantity;
+                    operationType = 'Ajuste';
+                    break;
+            }
+            
+            products[productIndex].stock = newStock;
+            saveData();
+            
+            // Adicionar ao histórico
+            addStockHistory(productId, operationType, quantity, newStock);
+            
+            showAlert('stock-alert', `Estoque de "${product.name}" ajustado para ${newStock} unidades!`, 'success');
+            document.getElementById('stock-form').reset();
+            
+            loadStockProductDropdown();
+            loadSaleProductDropdown();
+            loadStockHistoryTable();
+            updateDashboard();
+        }
+
+        function addStockHistory(productId, type, quantity, finalStock) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+            
+            stockHistory.push({
+                productId,
+                productName: product.name,
+                type,
+                quantity,
+                finalStock,
+                date: new Date().toISOString()
+            });
+            
+            saveData();
+        }
+
+        function loadStockHistoryTable() {
+            const tableBody = document.getElementById('stock-history-table').querySelector('tbody');
+            tableBody.innerHTML = '';
+            
+            // Ordenar por data (mais recente primeiro)
+            const sortedHistory = [...stockHistory].sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            sortedHistory.forEach(record => {
+                const row = document.createElement('tr');
+                const date = new Date(record.date);
+                
+                row.innerHTML = `
+                    <td>${date.toLocaleString('pt-BR')}</td>
+                    <td>${record.productName}</td>
+                    <td>${record.type}</td>
+                    <td>${record.quantity}</td>
+                    <td>${record.finalStock}</td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+        }
+
+        // Funções para vendas
+        function loadSaleProductDropdown() {
+            const dropdown = document.getElementById('sale-product');
+            dropdown.innerHTML = '<option value="">Selecione um produto</option>';
+            
+            products.forEach(product => {
+                if (product.stock > 0) {
+                    const option = document.createElement('option');
+                    option.value = product.id;
+                    option.textContent = `${product.name} (Estoque: ${product.stock}, Preço: R$ ${product.price.toFixed(2)})`;
+                    dropdown.appendChild(option);
+                }
+            });
+        }
+
+        // Funções para o scanner
+        function handleScannerInput(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                addProductByCode();
+            }
+        }
+
+        function addProductByCode() {
+            const code = document.getElementById('scanner-input').value.trim();
+            if (!code) {
+                showAlert('sale-alert', 'Digite um código de produto!', 'danger');
+                return;
+            }
+            
+            const product = products.find(p => p.code === code);
+            if (!product) {
+                showAlert('sale-alert', `Produto com código ${code} não encontrado!`, 'danger');
+                return;
+            }
+            
+            if (product.stock <= 0) {
+                showAlert('sale-alert', `Produto "${product.name}" está fora de estoque!`, 'danger');
+                return;
+            }
+            
+            const quantity = parseInt(document.getElementById('sale-quantity').value) || 1;
+            
+            // Verificar se o produto já está no carrinho
+            const existingItemIndex = cart.findIndex(item => item.productId === product.id);
+            
+            if (existingItemIndex !== -1) {
+                // Atualizar quantidade se já estiver no carrinho
+                cart[existingItemIndex].quantity += quantity;
+            } else {
+                // Adicionar novo item ao carrinho
+                cart.push({
+                    productId: product.id,
+                    code: product.code,
+                    name: product.name,
+                    price: product.price,
+                    quantity
+                });
+            }
+            
+            updateCart();
+            showAlert('sale-alert', `"${product.name}" adicionado ao carrinho!`, 'success');
+            
+            // Limpar o campo do scanner
+            document.getElementById('scanner-input').value = '';
+            document.getElementById('scanner-input').focus();
+        }
+
+        function simulateScanner() {
+            if (products.length === 0) {
+                showAlert('sale-alert', 'Não há produtos cadastrados!', 'danger');
+                return;
+            }
+            
+            // Selecionar um produto aleatório com estoque
+            const availableProducts = products.filter(p => p.stock > 0);
+            if (availableProducts.length === 0) {
+                showAlert('sale-alert', 'Nenhum produto disponível em estoque!', 'danger');
+                return;
+            }
+            
+            const randomProduct = availableProducts[Math.floor(Math.random() * availableProducts.length)];
+            document.getElementById('scanner-input').value = randomProduct.code;
+            
+            // Simular o processo de escaneamento
+            showAlert('sale-alert', `Produto "${randomProduct.name}" escaneado!`, 'success');
+            
+            // Adicionar automaticamente após 1 segundo
+            setTimeout(() => {
+                addProductByCode();
+            }, 1000);
+        }
+
+        function addToCart() {
+            const productId = parseInt(document.getElementById('sale-product').value);
+            const quantity = parseInt(document.getElementById('sale-quantity').value);
+            
+            if (!productId || !quantity || quantity <= 0) {
+                showAlert('sale-alert', 'Selecione um produto e informe uma quantidade válida!', 'danger');
+                return;
+            }
+            
+            const product = products.find(p => p.id === productId);
+            if (!product) {
+                showAlert('sale-alert', 'Produto não encontrado!', 'danger');
+                return;
+            }
+            
+            if (quantity > product.stock) {
+                showAlert('sale-alert', `Quantidade solicitada (${quantity}) maior que o estoque disponível (${product.stock})!`, 'danger');
+                return;
+            }
+            
+            // Verificar se o produto já está no carrinho
+            const existingItemIndex = cart.findIndex(item => item.productId === productId);
+            
+            if (existingItemIndex !== -1) {
+                // Atualizar quantidade se já estiver no carrinho
+                cart[existingItemIndex].quantity += quantity;
+            } else {
+                // Adicionar novo item ao carrinho
+                cart.push({
+                    productId,
+                    code: product.code,
+                    name: product.name,
+                    price: product.price,
+                    quantity
+                });
+            }
+            
+            updateCart();
+            showAlert('sale-alert', `"${product.name}" adicionado ao carrinho!`, 'success');
+        }
+
+        function updateCart() {
+            const cartContainer = document.getElementById('cart-items');
+            cartContainer.innerHTML = '';
+            
+            let total = 0;
+            
+            cart.forEach((item, index) => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                
+                const itemElement = document.createElement('div');
+                itemElement.className = 'cart-item';
+                itemElement.innerHTML = `
+                    <div>
+                        <strong>${item.name}</strong> (Cód: ${item.code})<br>
+                        ${item.quantity} x R$ ${item.price.toFixed(2)} = R$ ${itemTotal.toFixed(2)}
+                    </div>
+                    <div>
+                        <button class="btn-danger" onclick="removeFromCart(${index})"><i class="fas fa-trash"></i></button>
+                    </div>
+                `;
+                
+                cartContainer.appendChild(itemElement);
+            });
+            
+            document.getElementById('cart-total').textContent = total.toFixed(2);
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCart();
+        }
+
+        function finishSale() {
+            if (cart.length === 0) {
+                showAlert('sale-alert', 'Carrinho vazio! Adicione produtos para finalizar a venda.', 'danger');
+                return;
+            }
+            
+            // Verificar estoque antes de finalizar
+            for (const item of cart) {
+                const product = products.find(p => p.id === item.productId);
+                if (!product || product.stock < item.quantity) {
+                    showAlert('sale-alert', `Estoque insuficiente para "${item.name}"!`, 'danger');
+                    return;
+                }
+            }
+            
+            // Processar venda
+            const saleId = saleIdCounter++;
+            const saleDate = new Date().toISOString();
+            let totalSale = 0;
+            let itemsCount = 0;
+            
+            for (const item of cart) {
+                const productIndex = products.findIndex(p => p.id === item.productId);
+                if (productIndex !== -1) {
+                    // Atualizar estoque
+                    products[productIndex].stock -= item.quantity;
+                    
+                    // Adicionar ao histórico de estoque
+                    addStockHistory(item.productId, 'Venda', item.quantity, products[productIndex].stock);
+                    
+                    // Calcular totais
+                    totalSale += item.price * item.quantity;
+                    itemsCount += item.quantity;
+                }
+            }
+            
+            // Registrar venda
+            sales.push({
+                id: saleId,
+                date: saleDate,
+                items: [...cart],
+                total: totalSale,
+                itemsCount
+            });
+            
+            saveData();
+            
+            showAlert('sale-alert', `Venda #${saleId} finalizada com sucesso! Total: R$ ${totalSale.toFixed(2)}`, 'success');
+            
+            // Limpar carrinho
+            cart = [];
+            updateCart();
+            
+            // Atualizar interfaces
+            loadStockProductDropdown();
+            loadSaleProductDropdown();
+            loadSalesHistoryTable();
+            updateDashboard();
+        }
+
+        function loadSalesHistoryTable() {
+            const tableBody = document.getElementById('sales-history-table').querySelector('tbody');
+            tableBody.innerHTML = '';
+            
+            // Ordenar por data (mais recente primeiro)
+            const sortedSales = [...sales].sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            sortedSales.forEach(sale => {
+                const row = document.createElement('tr');
+                const date = new Date(sale.date);
+                
+                row.innerHTML = `
+                    <td>${date.toLocaleString('pt-BR')}</td>
+                    <td>#${sale.id}</td>
+                    <td>${sale.itemsCount}</td>
+                    <td>R$ ${sale.total.toFixed(2)}</td>
+                    <td class="actions">
+                        <button class="btn-success" onclick="viewSaleDetails(${sale.id})"><i class="fas fa-eye"></i> Detalhes</button>
+                    </td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+        }
+
+        function viewSaleDetails(saleId) {
+            const sale = sales.find(s => s.id === saleId);
+            if (!sale) return;
+            
+            const modalContent = document.getElementById('sale-detail-content');
+            const date = new Date(sale.date);
+            
+            let detailsHTML = `
+                <p><strong>Venda:</strong> #${sale.id}</p>
+                <p><strong>Data:</strong> ${date.toLocaleString('pt-BR')}</p>
+                <p><strong>Total:</strong> R$ ${sale.total.toFixed(2)}</p>
+                <h4>Itens:</h4>
+                <ul>
+            `;
+            
+            sale.items.forEach(item => {
+                detailsHTML += `
+                    <li>${item.quantity}x ${item.name} (Cód: ${item.code}) - R$ ${item.price.toFixed(2)} cada = R$ ${(item.quantity * item.price).toFixed(2)}</li>
+                `;
+            });
+            
+            detailsHTML += '</ul>';
+            modalContent.innerHTML = detailsHTML;
+            
+            document.getElementById('sale-detail-modal').style.display = 'flex';
+        }
+
+        // Funções para relatórios
+        function generateReport() {
+            const startDate = new Date(document.getElementById('report-start-date').value);
+            const endDate = new Date(document.getElementById('report-end-date').value);
+            const reportType = document.getElementById('report-type').value;
+            
+            endDate.setHours(23, 59, 59); // Fim do dia
+            
+            const reportResult = document.getElementById('report-result');
+            
+            switch(reportType) {
+                case 'sales':
+                    generateSalesReport(startDate, endDate, reportResult);
+                    break;
+                case 'products':
+                    generateProductsReport(startDate, endDate, reportResult);
+                    break;
+                case 'financial':
+                    generateFinancialReport(startDate, endDate, reportResult);
+                    break;
+            }
+        }
+
+        function generateSalesReport(startDate, endDate, reportResult) {
+            const filteredSales = sales.filter(sale => {
+                const saleDate = new Date(sale.date);
+                return saleDate >= startDate && saleDate <= endDate;
+            });
+            
+            let totalRevenue = 0;
+            let totalItems = 0;
+            
+            filteredSales.forEach(sale => {
+                totalRevenue += sale.total;
+                totalItems += sale.itemsCount;
+            });
+            
+            reportResult.innerHTML = `
+                <h4>Relatório de Vendas</h4>
+                <p><strong>Período:</strong> ${startDate.toLocaleDateString('pt-BR')} a ${endDate.toLocaleDateString('pt-BR')}</p>
+                <p><strong>Total de Vendas:</strong> ${filteredSales.length}</p>
+                <p><strong>Itens Vendidos:</strong> ${totalItems}</p>
+                <p><strong>Faturamento Total:</strong> R$ ${totalRevenue.toFixed(2)}</p>
+                
+                <h4>Vendas por Dia</h4>
+                <canvas id="salesChart" width="400" height="200"></canvas>
+            `;
+            
+            // Gerar gráfico de vendas (simplificado)
+            setTimeout(() => {
+                const salesByDay = {};
+                filteredSales.forEach(sale => {
+                    const saleDate = new Date(sale.date).toLocaleDateString('pt-BR');
+                    if (!salesByDay[saleDate]) {
+                        salesByDay[saleDate] = 0;
+                    }
+                    salesByDay[saleDate] += sale.total;
+                });
+                
+                const ctx = document.getElementById('salesChart').getContext('2d');
+                // Simulação de gráfico - em produção, usar uma biblioteca como Chart.js
+                ctx.font = '14px Arial';
+                ctx.fillStyle = '#333';
+                let yPos = 30;
+                
+                for (const [date, amount] of Object.entries(salesByDay)) {
+                    const barWidth = (amount / totalRevenue) * 300;
+                    ctx.fillRect(100, yPos, barWidth, 20);
+                    ctx.fillText(date, 10, yPos + 15);
+                    ctx.fillText(`R$ ${amount.toFixed(2)}`, barWidth + 110, yPos + 15);
+                    yPos += 30;
+                }
+            }, 100);
+        }
+
+        function generateProductsReport(startDate, endDate, reportResult) {
+            const filteredSales = sales.filter(sale => {
+                const saleDate = new Date(sale.date);
+                return saleDate >= startDate && saleDate <= endDate;
+            });
+            
+            // Contabilizar produtos vendidos
+            const productsSold = {};
+            
+            filteredSales.forEach(sale => {
+                sale.items.forEach(item => {
+                    if (!productsSold[item.productId]) {
+                        productsSold[item.productId] = {
+                            name: item.name,
+                            code: item.code,
+                            quantity: 0,
+                            revenue: 0
+                        };
+                    }
+                    productsSold[item.productId].quantity += item.quantity;
+                    productsSold[item.productId].revenue += item.quantity * item.price;
+                });
+            });
+            
+            // Converter para array e ordenar por quantidade
+            const productsArray = Object.values(productsSold);
+            productsArray.sort((a, b) => b.quantity - a.quantity);
+            
+            let reportHTML = `
+                <h4>Relatório de Produtos Mais Vendidos</h4>
+                <p><strong>Período:</strong> ${startDate.toLocaleDateString('pt-BR')} a ${endDate.toLocaleDateString('pt-BR')}</p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Produto</th>
+                            <th>Quantidade Vendida</th>
+                            <th>Faturamento</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            productsArray.forEach(product => {
+                reportHTML += `
+                    <tr>
+                        <td>${product.code}</td>
+                        <td>${product.name}</td>
+                        <td>${product.quantity}</td>
+                        <td>R$ ${product.revenue.toFixed(2)}</td>
+                    </tr>
+                `;
+            });
+            
+            reportHTML += `
+                    </tbody>
+                </table>
+            `;
+            
+            reportResult.innerHTML = reportHTML;
+        }
+
+        function generateFinancialReport(startDate, endDate, reportResult) {
+            const filteredSales = sales.filter(sale => {
+                const saleDate = new Date(sale.date);
+                return saleDate >= startDate && saleDate <= endDate;
+            });
+            
+            let totalRevenue = 0;
+            let totalCost = 0;
+            
+            // Calcular receita e custo
+            filteredSales.forEach(sale => {
+                totalRevenue += sale.total;
+                
+                // Calcular custo dos produtos vendidos
+                sale.items.forEach(item => {
+                    const product = products.find(p => p.id === item.productId);
+                    if (product) {
+                        totalCost += item.quantity * product.cost;
+                    }
+                });
+            });
+            
+            const profit = totalRevenue - totalCost;
+            const profitMargin = totalRevenue > 0 ? (profit / totalRevenue) * 100 : 0;
+            
+            reportResult.innerHTML = `
+                <h4>Relatório Financeiro</h4>
+                <p><strong>Período:</strong> ${startDate.toLocaleDateString('pt-BR')} a ${endDate.toLocaleDateString('pt-BR')}</p>
+                
+                <div class="dashboard-cards">
+                    <div class="dashboard-card">
+                        <h3><i class="fas fa-money-bill-wave"></i> Receita Total</h3>
+                        <div class="value">R$ ${totalRevenue.toFixed(2)}</div>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3><i class="fas fa-money-bill"></i> Custo dos Produtos</h3>
+                        <div class="value">R$ ${totalCost.toFixed(2)}</div>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3><i class="fas fa-chart-line"></i> Lucro</h3>
+                        <div class="value">R$ ${profit.toFixed(2)}</div>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3><i class="fas fa-percent"></i> Margem de Lucro</h3>
+                        <div class="value">${profitMargin.toFixed(2)}%</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Funções para dashboard
+        function updateDashboard() {
+            // Total de produtos
+            document.getElementById('total-products').textContent = products.length;
+            
+            // Valor total em estoque
+            const totalStockValue = products.reduce((total, product) => {
+                return total + (product.stock * product.cost);
+            }, 0);
+            document.getElementById('total-stock-value').textContent = `R$ ${totalStockValue.toFixed(2)}`;
+            
+            // Vendas do mês
+            const today = new Date();
+            const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+            const lastDayOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+            lastDayOfMonth.setHours(23, 59, 59);
+            
+            const monthlySales = sales.filter(sale => {
+                const saleDate = new Date(sale.date);
+                return saleDate >= firstDayOfMonth && saleDate <= lastDayOfMonth;
+            });
+            
+            document.getElementById('month-sales').textContent = monthlySales.length;
+            
+            // Faturamento total
+            const totalRevenue = sales.reduce((total, sale) => total + sale.total, 0);
+            document.getElementById('total-revenue').textContent = `R$ ${totalRevenue.toFixed(2)}`;
+            
+            // Produtos com baixo estoque
+            const lowStockTable = document.getElementById('low-stock-table').querySelector('tbody');
+            lowStockTable.innerHTML = '';
+            
+            const lowStockProducts = products.filter(product => product.stock <= product.minStock);
+            
+            lowStockProducts.forEach(product => {
+                const row = document.createElement('tr');
+                
+                let statusClass = '';
+                let statusText = '';
+                
+                if (product.stock === 0) {
+                    statusClass = 'badge-danger';
+                    statusText = 'Esgotado';
+                } else if (product.stock <= product.minStock) {
+                    statusClass = 'badge-warning';
+                    statusText = 'Estoque Baixo';
+                }
+                
+                row.innerHTML = `
+                    <td>${product.name} (Cód: ${product.code})</td>
+                    <td>${product.stock}</td>
+                    <td>${product.minStock}</td>
+                    <td><span class="badge ${statusClass}">${statusText}</span></td>
+                `;
+                
+                lowStockTable.appendChild(row);
+            });
+        }
+
+        // Utilitários
+        function showAlert(containerId, message, type) {
+            const alertContainer = document.getElementById(containerId);
+            alertContainer.innerHTML = `
+                <div class="alert alert-${type}">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+                    ${message}
+                </div>
+            `;
+            
+            // Remover alerta após 5 segundos
+            setTimeout(() => {
+                alertContainer.innerHTML = '';
+            }, 5000);
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        function saveData() {
+            localStorage.setItem('market_products', JSON.stringify(products));
+            localStorage.setItem('market_stock_history', JSON.stringify(stockHistory));
+            localStorage.setItem('market_sales', JSON.stringify(sales));
+            localStorage.setItem('market_product_id_counter', productIdCounter.toString());
+            localStorage.setItem('market_sale_id_counter', saleIdCounter.toString());
+        }
+
+        // Inicializar dados de exemplo se não houver dados
+        if (products.length === 0) {
+            products = [
+                {
+                    id: 1,
+                    code: "7891000055123",
+                    name: "Arroz",
+                    category: "Alimentos",
+                    price: 5.50,
+                    cost: 3.80,
+                    stock: 50,
+                    minStock: 10,
+                    createdAt: new Date().toISOString()
+                },
+                {
+                    id: 2,
+                    code: "7891000055234",
+                    name: "Feijão",
+                    category: "Alimentos",
+                    price: 4.80,
+                    cost: 3.20,
+                    stock: 40,
+                    minStock: 8,
+                    createdAt: new Date().toISOString()
+                },
+                {
+                    id: 3,
+                    code: "7891000055345",
+                    name: "Óleo de Soja",
+                    category: "Alimentos",
+                    price: 7.20,
+                    cost: 4.50,
+                    stock: 30,
+                    minStock: 5,
+                    createdAt: new Date().toISOString()
+                },
+                {
+                    id: 4,
+                    code: "7891000055456",
+                    name: "Açúcar",
+                    category: "Alimentos",
+                    price: 3.90,
+                    cost: 2.50,
+                    stock: 25,
+                    minStock: 5,
+                    createdAt: new Date().toISOString()
+                },
+                {
+                    id: 5,
+                    code: "7891000055567",
+                    name: "Café",
+                    category: "Alimentos",
+                    price: 8.90,
+                    cost: 5.20,
+                    stock: 35,
+                    minStock: 7,
+                    createdAt: new Date().toISOString()
+                }
+            ];
+            
+            productIdCounter = 6;
+            
+            // Adicionar histórico de estoque inicial
+            products.forEach(product => {
+                addStockHistory(product.id, 'Entrada Inicial', product.stock, product.stock);
+            });
+            
+            saveData();
+        }
+    </script>
+</body>
+</html>
